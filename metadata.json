@@ -1,0 +1,6 @@
+{
+  "name": "TurboPlay",
+  "description": "تطبيق قابل للتثبيت على الهاتف لتحسين الشبكة والـ DNS وأداء الألعاب مثل فري فاير وفحص إمكانيات الجهاز.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

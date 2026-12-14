@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TS لتحسين النت</title>
+  <style>
+    :root {
+      --bg: #090c12;
+      --surface: #111827;
+      --surface-2: #172033;
+      --border: #22304a;
+      --text: #f3f6fb;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --orange: #f97316;
+      --orange-soft: rgba(249, 115, 22, 0.14);
+      --red: #ef4444;
+      --red-soft: rgba(239, 68, 68, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 14px 14px 86px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(9, 12, 18, 0.94);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      margin: -14px -14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #141c2b, #090c12);
+      border: 1.5px solid var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .status-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .status-chip.active {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 5px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 4px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--emerald);
+      color: #04130d;
+    }
+
+    .panel {
+      display: none;
+    }
+
+    .panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 8px;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-val {
+      font-size: 19px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+    }
+
+    .stat-unit {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 11px;
+      padding: 12px 14px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--emerald);
+      color: #03150e;
+    }
+
+    .btn-danger {
+      background: var(--red-soft);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      margin-bottom: 10px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--emerald);
+    }
+
+    .app-list {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .app-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: right;
+      color: var(--text);
+      font-family: inherit;
+    }
+
+    .app-item.selected {
+      border-color: var(--emerald);
+      background: var(--emerald-soft);
+    }
+
+    .app-name {
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .app-pkg {
+      font-size: 11px;
+      color: var(--muted);
+      direction: ltr;
+      text-align: right;
+      word-break: break-all;
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .tag-game {
+      background: var(--orange-soft);
+      color: #fdba74;
+    }
+
+    .tag-app {
+      background: rgba(148, 163, 184, 0.14);
+      color: var(--muted);
+    }
+
+    .notice {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(249, 115, 22, 0.08);
+      border: 1px solid rgba(249, 115, 22, 0.3);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+    }
+
+    .list-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid rgba(34, 48, 74, 0.6);
+      font-size: 13px;
+      gap: 10px;
+    }
+
+    .list-row:last-child {
+      border-bottom: none;
+    }
+
+    .mono {
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-logo">TS</div>
+        <div>
+          <h1 class="brand-title">TS لتحسين النت</h1>
+          <p class="brand-sub" id="envLabel">وضع تطبيق الأندرويد الأصلي</p>
+        </div>
+      </div>
+      <div id="vpnStatusChip" class="status-chip">العزل متوقف</div>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('firewall', this)">عزل اللعبة</button>
+      <button class="tab-btn" onclick="switchTab('network', this)">فحص النت</button>
+      <button class="tab-btn" onclick="switchTab('dns', this)">مختبر DNS</button>
+      <button class="tab-btn" onclick="switchTab('device', this)">الجهاز</button>
+    </div>
+
+    <!-- TAB 1: Native VPN Game Isolation -->
+    <section id="tab-firewall" class="panel active">
+      <div class="card">
+        <div class="card-title">
+          <span>حالة جدار الحماية المحلي</span>
+          <span id="selectedGameBadge" class="tag tag-app">لم يتم الاختيار</span>
+        </div>
+        <p class="card-desc">
+          يفعل نفق عزل محلي يحجب الإنترنت عن تطبيقات الخلفية ويبقي اللعبة المختارة متصلة مباشرة بأقل استهلاك للشبكة.
+        </p>
+
+        <div id="firewallControls">
+          <button id="toggleVpnBtn" class="btn btn-primary" onclick="handleVpnToggle()">
+            تفعيل عزل الشبكة لهذه اللعبة
+          </button>
+          <div class="btn-row">
+            <button id="launchGameBtn" class="btn btn-secondary" onclick="handleLaunchGame()">
+              فتح اللعبة الآن
+            </button>
+            <button class="btn btn-secondary" onclick="loadInstalledApps()">
+              تحديث قائمة التطبيقات
+            </button>
+          </div>
+        </div>
+
+        <div id="browserFallbackNotice" class="notice" style="display:none;">
+          أنت تستعرض الواجهة من متصفح عادي. ميزات حظر تطبيقات الخلفية وتفحص التطبيقات المثبتة تعمل تلقائياً بمجرد تثبيت ملف التطبيق على الأندرويد.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>اختر اللعبة أو التطبيق المسموح بالاتصال</span>
+          <span id="appsCount" class="mono" style="font-size:12px;color:var(--muted);">0</span>
+        </div>
+        <input
+          id="appSearch"
+          class="search-input"
+          type="search"
+          placeholder="ابحث باسم اللعبة أو الحزمة (مثل Free Fire أو PUBG)..."
+          oninput="renderAppsList()"
+        />
+        <div id="appsList" class="app-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Network & Bufferbloat -->
+    <section id="tab-network" class="panel">
+      <div class="card">
+        <h2 class="card-title">اختبار البينج واستقرار الشبكة الحقيقي</h2>
+        <p class="card-desc">
+          يقيس زمن الاستجابة الفعلي والتذبذب وفقدان الحزم ثم يختبر استقرار البينج تحت التحميل والرفع.
+        </p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">متوسط البينج</div>
+            <div class="stat-val" id="pingAvg">--</div>
+            <div class="stat-unit">ms</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">التذبذب</div>
+            <div class="stat-val" id="pingJitter">--</div>
+            <div class="stat-unit">ms</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">فقدان الحزم</div>
+            <div class="stat-val" id="pingLoss">--</div>
+            <div class="stat-unit">%</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">سرعة التحميل</div>
+            <div class="stat-val" id="dlSpeed">--</div>
+            <div class="stat-unit">Mbps</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">سرعة الرفع</div>
+            <div class="stat-val" id="ulSpeed">--</div>
+            <div class="stat-unit">Mbps</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">بينج مع الضغط</div>
+            <div class="stat-val" id="loadedPing">--</div>
+            <div class="stat-unit">ms</div>
+          </div>
+        </div>
+
+        <button id="runNetTestBtn" class="btn btn-primary" onclick="runFullNetworkTest()">
+          بدء فحص الشبكة الشامل
+        </button>
+        <p id="netTestStatus" class="card-desc" style="margin-top:10px;margin-bottom:0;"></p>
+      </div>
+    </section>
+
+    <!-- TAB 3: DNS Benchmark -->
+    <section id="tab-dns" class="panel">
+      <div class="card">
+        <h2 class="card-title">قياس سرعة استجابة خوادم DNS</h2>
+        <p class="card-desc">
+          يقارن سرعة الرد الفعلية لأشهر خوادم الأسماء الآمنة عبر HTTPS لمعرفة الأسرع على شبكتك الحالية.
+        </p>
+        <button id="runDnsBtn" class="btn btn-primary" onclick="runDnsBenchmark()" style="margin-bottom:12px;">
+          فحص أسرع خادم DNS الآن
+        </button>
+        <div id="dnsResults">
+          <div class="list-row">
+            <span>Cloudflare (1.1.1.1)</span>
+            <span class="mono" id="dns-cf">جاهز</span>
+          </div>
+          <div class="list-row">
+            <span>Google DNS (8.8.8.8)</span>
+            <span class="mono" id="dns-gg">جاهز</span>
+          </div>
+          <div class="list-row">
+            <span>Quad9 (9.9.9.9)</span>
+            <span class="mono" id="dns-q9">جاهز</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">اختبار ثبات الإطارات والمعالج</h2>
+        <p class="card-desc">قياس معدل تحديث الشاشة وثبات الإطارات الفعلي للجهاز قبل بدء اللعب.</p>
+        <div class="stats-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="stat-box">
+            <div class="stat-label">معدل الإطارات</div>
+            <div class="stat-val" id="fpsVal">--</div>
+            <div class="stat-unit">FPS</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">زمن الإطار</div>
+            <div class="stat-val" id="frameTimeVal">--</div>
+            <div class="stat-unit">ms</div>
+          </div>
+        </div>
+        <button class="btn btn-secondary" onclick="measureFps(1800)">قياس ثبات الشاشة</button>
+      </div>
+    </section>
+
+    <!-- TAB 4: Device Inspector -->
+    <section id="tab-device" class="panel">
+      <div class="card">
+        <h2 class="card-title">مواصفات الاتصال والعتاد</h2>
+        <div id="deviceSpecsList"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    var installedApps = [];
+    var selectedPackage = "com.dts.freefireth";
+    var vpnRunning = false;
+    var activeVpnPkg = "";
+
+    var PRESET_GAMES = [
+      { name: "Free Fire", pkg: "com.dts.freefireth", isGame: true },
+      { name: "Free Fire MAX", pkg: "com.dts.freefiremax", isGame: true },
+      { name: "PUBG Mobile", pkg: "com.tencent.ig", isGame: true },
+      { name: "Call of Duty Mobile", pkg: "com.activision.callofduty.shooter", isGame: true },
+      { name: "Mobile Legends", pkg: "com.mobile.legends", isGame: true }
+    ];
+
+    function hasBridge() {
+      return typeof window.AndroidNetBridge !== "undefined" && window.AndroidNetBridge !== null;
+    }
+
+    function switchTab(id, btn) {
+      var panels = document.querySelectorAll(".panel");
+      for (var i = 0; i < panels.length; i++) {
+        panels[i].classList.remove("active");
+      }
+      var btns = document.querySelectorAll(".tab-btn");
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].classList.remove("active");
+      }
+      document.getElementById("tab-" + id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    window.onNativeVpnStateChange = function (running, pkg) {
+      vpnRunning = Boolean(running);
+      activeVpnPkg = pkg || "";
+      if (vpnRunning && activeVpnPkg) {
+        selectedPackage = activeVpnPkg;
+      }
+      updateVpnUi();
+      renderAppsList();
+    };
+
+    function updateVpnUi() {
+      var chip = document.getElementById("vpnStatusChip");
+      var toggleBtn = document.getElementById("toggleVpnBtn");
+      var badge = document.getElementById("selectedGameBadge");
+
+      var selectedApp = findAppByPkg(selectedPackage);
+      badge.textContent = selectedApp ? selectedApp.name : selectedPackage;
+      badge.className = "tag " + (vpnRunning ? "tag-game" : "tag-app");
+
+      if (vpnRunning) {
+        chip.textContent = "العزل نشط";
+        chip.classList.add("active");
+        toggleBtn.textContent = "إيقاف عزل الشبكة الآن";
+        toggleBtn.className = "btn btn-danger";
+      } else {
+        chip.textContent = "العزل متوقف";
+        chip.classList.remove("active");
+        toggleBtn.textContent = "تفعيل عزل الشبكة لهذه اللعبة";
+        toggleBtn.className = "btn btn-primary";
+      }
+    }
+
+    function findAppByPkg(pkg) {
+      for (var i = 0; i < installedApps.length; i++) {
+        if (installedApps[i].pkg === pkg) return installedApps[i];
+      }
+      return null;
+    }
+
+    function loadInstalledApps() {
+      if (hasBridge()) {
+        document.getElementById("envLabel").textContent = "متصل بنظام الأندرويد";
+        document.getElementById("browserFallbackNotice").style.display = "none";
+        try {
+          var raw = window.AndroidNetBridge.getInstalledApps();
+          installedApps = JSON.parse(raw || "[]");
+          vpnRunning = window.AndroidNetBridge.isVpnActive();
+          activeVpnPkg = window.AndroidNetBridge.getActiveVpnPackage() || "";
+        } catch (err) {
+          installedApps = PRESET_GAMES.slice();
+        }
+      } else {
+        document.getElementById("envLabel").textContent = "وضع المعاينة في المتصفح";
+        document.getElementById("browserFallbackNotice").style.display = "block";
+        installedApps = PRESET_GAMES.slice();
+      }
+
+      if (activeVpnPkg) {
+        selectedPackage = activeVpnPkg;
+      } else if (installedApps.length > 0 && !findAppByPkg(selectedPackage)) {
+        selectedPackage = installedApps[0].pkg;
+      }
+
+      updateVpnUi();
+      renderAppsList();
+    }
+
+    function renderAppsList() {
+      var listEl = document.getElementById("appsList");
+      var q = (document.getElementById("appSearch").value || "").trim().toLowerCase();
+      var filtered = [];
+      for (var i = 0; i < installedApps.length; i++) {
+        var item = installedApps[i];
+        if (
+          !q ||
+          item.name.toLowerCase().indexOf(q) !== -1 ||
+          item.pkg.toLowerCase().indexOf(q) !== -1
+        ) {
+          filtered.push(item);
+        }
+      }
+
+      document.getElementById("appsCount").textContent = filtered.length + " تطبيق";
+      listEl.innerHTML = "";
+
+      if (filtered.length === 0) {
+        var empty = document.createElement("div");
+        empty.className = "card-desc";
+        empty.textContent = "لا توجد تطبيقات مطابقة لبحثك.";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      for (var j = 0; j < filtered.length; j++) {
+        (function (app) {
+          var row = document.createElement("button");
+          row.type = "button";
+          row.className = "app-item" + (app.pkg === selectedPackage ? " selected" : "");
+          row.onclick = function () {
+            selectedPackage = app.pkg;
+            updateVpnUi();
+            renderAppsList();
+          };
+
+          var info = document.createElement("div");
+          var nameEl = document.createElement("div");
+          nameEl.className = "app-name";
+          nameEl.textContent = app.name;
+          var pkgEl = document.createElement("div");
+          pkgEl.className = "app-pkg";
+          pkgEl.textContent = app.pkg;
+          info.appendChild(nameEl);
+          info.appendChild(pkgEl);
+
+          var tag = document.createElement("span");
+          tag.className = "tag " + (app.isGame ? "tag-game" : "tag-app");
+          tag.textContent = app.isGame ? "لعبة" : "تطبيق";
+
+          row.appendChild(info);
+          row.appendChild(tag);
+          listEl.appendChild(row);
+        })(filtered[j]);
+      }
+    }
+
+    function handleVpnToggle() {
+      if (!hasBridge()) {
+        document.getElementById("browserFallbackNotice").style.display = "block";
+        return;
+      }
+      if (vpnRunning) {
+        window.AndroidNetBridge.stopGameOnlyVpn();
+      } else {
+        window.AndroidNetBridge.startGameOnlyVpn(selectedPackage);
+      }
+    }
+
+    function handleLaunchGame() {
+      if (!hasBridge()) return;
+      var ok = window.AndroidNetBridge.launchGame(selectedPackage);
+      if (!ok) {
+        document.getElementById("netTestStatus").textContent = "تعذر فتح التطبيق المختار.";
+      }
+    }
+
+    async function singlePing(url) {
+      var start = performance.now();
+      var controller = new AbortController();
+      var timer = setTimeout(function () {
+        controller.abort();
+      }, 3000);
+      try {
+        await fetch(url + "&t=" + Date.now() + Math.random(), {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        return performance.now() - start;
+      } catch (e) {
+        clearTimeout(timer);
+        return null;
+      }
+    }
+
+    async function runFullNetworkTest() {
+      var btn = document.getElementById("runNetTestBtn");
+      var status = document.getElementById("netTestStatus");
+      btn.disabled = true;
+      status.textContent = "جاري قياس البينج (10 عينات)...";
+
+      var pingSamples = [];
+      var failed = 0;
+      for (var i = 0; i < 10; i++) {
+        var ms = await singlePing("https://speed.cloudflare.com/__down?bytes=0");
+        if (ms !== null) {
+          pingSamples.push(ms);
+        } else {
+          failed++;
+        }
+      }
+
+      if (pingSamples.length > 0) {
+        var sum = 0;
+        for (var a = 0; a < pingSamples.length; a++) sum += pingSamples[a];
+        var avg = sum / pingSamples.length;
+        var diffs = 0;
+        for (var b = 1; b < pingSamples.length; b++) {
+          diffs += Math.abs(pingSamples[b] - pingSamples[b - 1]);
+        }
+        var jitter = pingSamples.length > 1 ? diffs / (pingSamples.length - 1) : 0;
+
+        document.getElementById("pingAvg").textContent = Math.round(avg);
+        document.getElementById("pingJitter").textContent = Math.round(jitter);
+        document.getElementById("pingLoss").textContent = Math.round((failed / 10) * 100);
+      } else {
+        document.getElementById("pingAvg").textContent = "خطأ";
+        document.getElementById("pingLoss").textContent = "100";
+        status.textContent = "تعذر الوصول للإنترنت أثناء الفحص.";
+        btn.disabled = false;
+        return;
+      }
+
+      status.textContent = "جاري قياس سرعة التحميل والبينج تحت الضغط...";
+      var dlLoadedSamples = [];
+      var dlDone = false;
+      var pingLoop = (async function () {
+        while (!dlDone) {
+          var p = await singlePing("https://speed.cloudflare.com/__down?bytes=0");
+          if (p !== null) dlLoadedSamples.push(p);
+          await new Promise(function (r) { setTimeout(r, 120); });
+        }
+      })();
+
+      try {
+        var dlBytes = 2000000;
+        var dlStart = performance.now();
+        var res = await fetch("https://speed.cloudflare.com/__down?bytes=" + dlBytes + "&t=" + Date.now(), {
+          cache: "no-store"
+        });
+        await res.arrayBuffer();
+        var dlSec = Math.max((performance.now() - dlStart) / 1000, 0.05);
+        var mbps = (dlBytes * 8) / (dlSec * 1000000);
+        document.getElementById("dlSpeed").textContent = mbps.toFixed(1);
+      } catch (e) {
+        document.getElementById("dlSpeed").textContent = "--";
+      }
+      dlDone = true;
+      await pingLoop;
+
+      if (dlLoadedSamples.length > 0) {
+        var s = 0;
+        for (var k = 0; k < dlLoadedSamples.length; k++) s += dlLoadedSamples[k];
+        document.getElementById("loadedPing").textContent = Math.round(s / dlLoadedSamples.length);
+      }
+
+      status.textContent = "جاري قياس سرعة الرفع...";
+      try {
+        var ulBytes = 512000;
+        var payload = new Uint8Array(ulBytes);
+        var ulStart = performance.now();
+        await fetch("https://speed.cloudflare.com/__up", {
+          method: "POST",
+          body: payload,
+          cache: "no-store"
+        });
+        var ulSec = Math.max((performance.now() - ulStart) / 1000, 0.05);
+        var ulMbps = (ulBytes * 8) / (ulSec * 1000000);
+        document.getElementById("ulSpeed").textContent = ulMbps.toFixed(1);
+      } catch (e) {
+        document.getElementById("ulSpeed").textContent = "--";
+      }
+
+      status.textContent = "تم اكتمال الفحص بنجاح.";
+      btn.disabled = false;
+    }
+
+    async function benchmarkDoh(url, elId) {
+      var el = document.getElementById(elId);
+      el.textContent = "جاري...";
+      var times = [];
+      for (var i = 0; i < 3; i++) {
+        var start = performance.now();
+        try {
+          var sep = url.indexOf("?") === -1 ? "?" : "&";
+          await fetch(url + sep + "ts=" + Date.now() + Math.random(), {
+            headers: { "accept": "application/dns-json" },
+            cache: "no-store"
+          });
+          times.push(performance.now() - start);
+        } catch (e) {}
+      }
+      if (times.length === 0) {
+        el.textContent = "غير متاح";
+      } else {
+        var sum = 0;
+        for (var j = 0; j < times.length; j++) sum += times[j];
+        el.textContent = Math.round(sum / times.length) + " ms";
+      }
+    }
+
+    async function runDnsBenchmark() {
+      var btn = document.getElementById("runDnsBtn");
+      btn.disabled = true;
+      await Promise.all([
+        benchmarkDoh("https://cloudflare-dns.com/dns-query?name=google.com&type=A", "dns-cf"),
+        benchmarkDoh("https://dns.google/resolve?name=google.com&type=A", "dns-gg"),
+        benchmarkDoh("https://dns.quad9.net:5053/dns-query?name=google.com&type=A", "dns-q9")
+      ]);
+      btn.disabled = false;
+    }
+
+    function measureFps(durationMs) {
+      var frames = 0;
+      var start = performance.now();
+      function step(now) {
+        frames++;
+        var elapsed = now - start;
+        if (elapsed < durationMs) {
+          requestAnimationFrame(step);
+        } else {
+          var fps = Math.round((frames * 1000) / elapsed);
+          var ft = (elapsed / frames).toFixed(1);
+          document.getElementById("fpsVal").textContent = fps;
+          document.getElementById("frameTimeVal").textContent = ft;
+        }
+      }
+      requestAnimationFrame(step);
+    }
+
+    function populateDeviceSpecs() {
+      var conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      var gpu = "غير متاح";
+      try {
+        var canvas = document.createElement("canvas");
+        var gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+        if (gl) {
+          var dbg = gl.getExtension("WEBGL_debug_renderer_info");
+          gpu = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+        }
+      } catch (e) {}
+
+      var rows = [
+        ["نوع الشبكة", conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : "غير محدد"],
+        ["أقصى سرعة مقدرة", conn && conn.downlink ? conn.downlink + " Mbps" : "غير متاح"],
+        ["تأخير الشبكة المقدر", conn && typeof conn.rtt === "number" ? conn.rtt + " ms" : "غير متاح"],
+        ["أنوية المعالج", navigator.hardwareConcurrency ? navigator.hardwareConcurrency + " نواة" : "غير متاح"],
+        ["الذاكرة (RAM)", navigator.deviceMemory ? navigator.deviceMemory + " GB" : "غير متاح"],
+        ["معالج الرسوميات", gpu]
+      ];
+
+      var container = document.getElementById("deviceSpecsList");
+      container.innerHTML = "";
+      for (var i = 0; i < rows.length; i++) {
+        var row = document.createElement("div");
+        row.className = "list-row";
+        var k = document.createElement("span");
+        k.textContent = rows[i][0];
+        var v = document.createElement("span");
+        v.className = "mono";
+        v.style.fontSize = "12px";
+        v.style.maxWidth = "60%";
+        v.style.textAlign = "left";
+        v.textContent = rows[i][1];
+        row.appendChild(k);
+        row.appendChild(v);
+        container.appendChild(row);
+      }
+    }
+
+    loadInstalledApps();
+    populateDeviceSpecs();
+  </script>
+</body>
+</html>

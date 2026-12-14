@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_dark">#090C12</color>
+    <color name="surface_dark">#111827</color>
+    <color name="emerald_primary">#10B981</color>
+    <color name="ic_launcher_background">#090C12</color>
+</resources>
